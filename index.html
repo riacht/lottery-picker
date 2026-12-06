@@ -560,7 +560,6 @@ ru: {
     const WEB_APP_URL = "https://riacht.github.io/lotty-web/";
     const PLAY_STORE_URL = "";
     const SETTINGS_KEY = "lottery-picker-v4-settings";
-    const LANG_PACK_BASE = "https://raw.githubusercontent.com/riacht/lottery-picker/master/packs/languages/";
 
     function loadTickets() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
@@ -586,10 +585,6 @@ function App() {
   const [lang, setLang] = useState(saved.lang || "en");
   const [dark, setDark] = useState(saved.dark ?? true);
   const [activeTab, setActiveTab] = useState("draw");
-
-  // Dynamic language packs
-  const [extraTranslations, setExtraTranslations] = useState({});
-  const [langLoading, setLangLoading] = useState(false);
 
   const [countryId, setCountryId] = useState(saved.countryId || "germany");
   const [gameId, setGameId] = useState(saved.gameId || "6aus49");
@@ -620,11 +615,8 @@ function App() {
   // Popup
   const [showLikePopup, setShowLikePopup] = useState(false);
 
-  const t = {
-    ...(translations.en || {}),                    // always have English as base
-    ...(translations[lang] || {}),                 // built-in language
-    ...((extraTranslations[lang] && extraTranslations[lang].translations) || {}) // downloaded pack
-  };
+  const t = translations[lang] || translations.en;
+
   const selectedCountry = useMemo(
     () => LOTTERY_DATA.find(c => c.id === countryId) || LOTTERY_DATA[0],
     [countryId]
@@ -641,50 +633,6 @@ function App() {
   }, [tickets, lotteryName, selectedGame]);
 
   // ---------- Effects ----------
- useEffect(() => {
-    let cancelled = false;
-
-    async function switchLanguage() {
-      // Built-in languages
-      if (BUILTIN_LANGS.includes(lang)) {
-        document.documentElement.dir = (lang === "he" || lang === "ar") ? "rtl" : "ltr";
-        document.documentElement.lang = lang;
-        return;
-      }
-
-      // Already loaded?
-      if (extraTranslations[lang]) {
-        document.documentElement.dir = extraTranslations[lang].direction === "rtl" ? "rtl" : "ltr";
-        document.documentElement.lang = lang;
-        return;
-      }
-
-      // Download
-      setLangLoading(true);
-      const pack = await loadLanguagePack(lang);
-
-      if (!cancelled) {
-        if (pack && pack.translations) {
-          setExtraTranslations(prev => ({
-            ...prev,
-            [lang]: pack
-          }));
-          document.documentElement.dir = pack.direction === "rtl" ? "rtl" : "ltr";
-          document.documentElement.lang = lang;
-        } else {
-          // Fallback to English if pack fails
-          setLang("en");
-        }
-        setLangLoading(false);
-      }
-    }
-   switchLanguage();
-
-    return () => { cancelled = true; };
-  }, [lang]);
-
-
-
   useEffect(() => {
     saveSettings({ lang, dark, countryId, gameId });
     document.documentElement.classList.toggle("dark", dark);
@@ -921,17 +869,6 @@ function App() {
             <option value="es">Español</option>
             <option value="he">עברית</option>
             <option value="ru">Русский</option>
-
- {/* Future downloadable languages */}
-  <option value="fr">Français</option>
-  <option value="nl">Nederlands</option>
-  <option value="it">Italiano</option>
-  <option value="pl">Polski</option>
-</select>
-
-{langLoading && (
-  <span className="text-xs text-gray-500 ml-2">Loading…</span>
-)}
           </select>
         </div>
       </header>
