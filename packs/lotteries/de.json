@@ -1,0 +1,23 @@
+{
+  "id": "germany",
+  "name": "Germany",
+  "version": "2026.11.26",
+  "region": "Europe",
+  "games": [
+    {
+      "id": "6aus49",
+      "name": "Lotto 6aus49",
+      "mainCount": 6,
+      "mainMax": 49,
+      "bonusCount": 1,
+      "bonusMin": 0,
+      "bonusMax": 9,
+      "bonusLabel": "Superzahl",
+      "bonusFromMainPool": false,
+      "digitMode": false,
+      "digitMin": 0,
+      "digitMax": 9,
+      "resultsUrl": "https://www.lotto.de/lotto-6aus49/zahlen"
+    }
+  ]
+}
